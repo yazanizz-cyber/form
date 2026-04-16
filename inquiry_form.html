@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inquiry Form — Fivefeetabove Productions</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ── Reset & Base ─────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --black:      #0d0d0d;
+            --dark:       #141414;
+            --surface:    #1a1a1a;
+            --border:     rgba(255,255,255,0.09);
+            --gold:       #c8a96e;
+            --gold-light: #e0c896;
+            --text:       #e8e2d9;
+            --muted:      rgba(232,226,217,0.45);
+            --error:      #d97070;
+            --radius:     3px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--black);
+            color: var(--text);
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
+            font-size: 15px;
+            line-height: 1.7;
+            /* No min-height so iframe auto-sizes cleanly */
+        }
+
+        /* ── Header Banner ────────────────────────────────────────── */
+        .site-header {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header-bg {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(90,60,20,0.28) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 30%, rgba(60,40,10,0.22) 0%, transparent 55%),
+                linear-gradient(135deg, #1a1008 0%, #0a0805 45%, #140e06 100%);
+            z-index: 0;
+        }
+
+        /* Subtle grain */
+        .header-bg::after {
+            content: '';
+            position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            z-index: 1;
+        }
+
+        .header-eyebrow {
+            position: relative; z-index: 2;
+            font-size: 10px;
+            letter-spacing: 0.38em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-align: center;
+            padding: 0 16px;
+        }
+
+        .header-logo {
+            position: relative; z-index: 2;
+            height: 50px;
+            filter: brightness(1.1) drop-shadow(0 2px 14px rgba(200,169,110,0.2));
+        }
+
+        .header-rule {
+            position: relative; z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-rule span {
+            width: 56px; height: 1px;
+            background: var(--gold);
+            opacity: 0.45;
+            display: block;
+        }
+        .header-rule svg {
+            width: 12px; height: 12px;
+            fill: var(--gold);
+            opacity: 0.75;
+        }
+
+        .header-title {
+            position: relative; z-index: 2;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(34px, 6vw, 54px);
+            letter-spacing: 0.04em;
+            color: var(--text);
+            text-align: center;
+        }
+        .header-title em {
+            font-style: italic;
+            color: var(--gold-light);
+        }
+
+        /* ── Page Layout ──────────────────────────────────────────── */
+        .page-wrapper {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 52px 24px 72px;
+        }
+
+        .section-intro {
+            text-align: center;
+            margin-bottom: 46px;
+        }
+        .section-intro p {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-style: italic;
+            color: var(--muted);
+            line-height: 1.85;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* ── Form Card ────────────────────────────────────────────── */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 48px 44px;
+            position: relative;
+        }
+
+        /* Corner accents */
+        .form-card::before,
+        .form-card::after {
+            content: '';
+            position: absolute;
+            width: 26px; height: 26px;
+            border-color: var(--gold);
+            border-style: solid;
+            opacity: 0.38;
+        }
+        .form-card::before { top:-1px; left:-1px; border-width: 1px 0 0 1px; }
+        .form-card::after  { bottom:-1px; right:-1px; border-width: 0 1px 1px 0; }
+
+        /* ── Section Labels ───────────────────────────────────────── */
+        .form-section-title {
+            font-weight: 400;
+            font-size: 10px;
+            letter-spacing: 0.32em;
+            text-transform: uppercase;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 38px 0 26px;
+        }
+        .form-section-title:first-child { margin-top: 0; }
+        .form-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── Grid ─────────────────────────────────────────────────── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 26px;
+        }
+        .form-grid .full { grid-column: 1 / -1; }
+
+        /* ── Fields ───────────────────────────────────────────────── */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 400;
+        }
+        label .req { color: var(--gold); margin-left: 2px; }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
+            font-size: 14px;
+            padding: 12px 15px;
+            outline: none;
+            transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(232,226,217,0.18);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: rgba(200,169,110,0.5);
+            background: rgba(200,169,110,0.04);
+            box-shadow: 0 0 0 3px rgba(200,169,110,0.06);
+        }
+
+        input.error, select.error, textarea.error {
+            border-color: var(--error);
+        }
+
+        .field-hint {
+            font-size: 11px;
+            color: var(--muted);
+            opacity: 0.65;
+        }
+        .field-hint a {
+            color: var(--gold);
+            opacity: 0.85;
+            text-decoration: none;
+        }
+
+        .field-error {
+            font-size: 11px;
+            color: var(--error);
+            display: none;
+        }
+        .field-error.visible { display: block; }
+
+        /* Select arrow */
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '';
+            position: absolute;
+            right: 14px; top: 50%;
+            transform: translateY(-50%);
+            width: 9px; height: 5px;
+            background: var(--gold);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            pointer-events: none;
+            opacity: 0.65;
+        }
+        .select-wrap select { padding-right: 38px; cursor: pointer; }
+
+        /* Date picker icon tint */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.7) sepia(1) saturate(2) hue-rotate(5deg);
+            opacity: 0.55;
+            cursor: pointer;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ── Submit ───────────────────────────────────────────────── */
+        .submit-wrap {
+            margin-top: 42px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .btn-submit {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: 'Jost', sans-serif;
+            font-weight: 400;
+            font-size: 11px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            padding: 15px 50px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.32s, box-shadow 0.32s;
+        }
+        .btn-submit::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--gold);
+            transform: translateX(-101%);
+            transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+        }
+        .btn-submit:hover::before { transform: translateX(0); }
+        .btn-submit:hover { color: var(--black); box-shadow: 0 8px 24px rgba(200,169,110,0.18); }
+        .btn-submit span { position: relative; z-index: 1; }
+        .btn-submit:disabled { opacity: 0.6; pointer-events: none; }
+
+        /* ── Toast ────────────────────────────────────────────────── */
+        .toast {
+            display: none;
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 16px;
+            font-style: italic;
+            padding: 14px 22px;
+            border: 1px solid;
+            animation: fadeUp 0.4s ease;
+            width: 100%;
+        }
+        .toast.success {
+            display: block;
+            border-color: rgba(200,169,110,0.3);
+            color: var(--gold-light);
+            background: rgba(200,169,110,0.06);
+        }
+        .toast.failure {
+            display: block;
+            border-color: rgba(217,112,112,0.3);
+            color: var(--error);
+            background: rgba(217,112,112,0.06);
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(8px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ── Footer ───────────────────────────────────────────────── */
+        .page-footer {
+            text-align: center;
+            margin-top: 52px;
+            padding-bottom: 12px;
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            color: var(--muted);
+        }
+        .page-footer a { color: var(--gold); text-decoration: none; opacity: 0.8; }
+        .footer-line {
+            width: 40px; height: 1px;
+            background: var(--border);
+            margin: 18px auto;
+        }
+
+        /* ── Responsive ───────────────────────────────────────────── */
+        @media (max-width: 580px) {
+            .form-card { padding: 32px 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid .full { grid-column: 1; }
+            .site-header { height: 260px; }
+            .header-eyebrow { font-size: 9px; letter-spacing: 0.26em; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────────────────────────── -->
+<header class="site-header">
+    <div class="header-bg"></div>
+    <p class="header-eyebrow">Toronto's Award-Winning Wedding Photographers &amp; Cinematographers</p>
+    <img
+        class="header-logo"
+        src="https://img1.wsimg.com/isteam/ip/6cd550ad-1dc6-4c91-9fb3-8f8c6cab4b4c/Fivefeetabove-logoV2(1).png"
+        alt="Fivefeetabove Productions"
+    />
+    <div class="header-rule">
+        <span></span>
+        <svg viewBox="0 0 16 16"><path d="M8 0l1.6 4.9H16l-4.2 3 1.6 4.9L8 10 2.6 12.8l1.6-4.9L0 4.9h6.4z"/></svg>
+        <span></span>
+    </div>
+    <h1 class="header-title"><em>Inquiry</em> Form</h1>
+</header>
+
+<!-- ── MAIN ───────────────────────────────────────────────────────────────── -->
+<main class="page-wrapper">
+
+    <div class="section-intro">
+        <p>Tell us about your day and we'll be in touch within 24 hours to discuss your vision, availability, and a package tailored to your celebration.</p>
+    </div>
+
+    <div class="form-card">
+        <form id="inquiryForm" novalidate>
+
+            <!-- COUPLE -->
+            <div class="form-section-title">The Couple</div>
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="groom_first">Groom — First Name <span class="req">*</span></label>
+                    <input type="text" id="groom_first" name="groom_first" placeholder="First name" required />
+                    <span class="field-error" id="err_groom_first">Please enter the groom's first name.</span>
+                </div>
+
+                <div class="field">
+                    <label for="groom_last">Groom — Last Name <span class="req">*</span></label>
+                    <input type="text" id="groom_last" name="groom_last" placeholder="Last name" required />
+                    <span class="field-error" id="err_groom_last">Please enter the groom's last name.</span>
+                </div>
+
+                <div class="field">
+                    <label for="bride_first">Bride — First Name <span class="req">*</span></label>
+                    <input type="text" id="bride_first" name="bride_first" placeholder="First name" required />
+                    <span class="field-error" id="err_bride_first">Please enter the bride's first name.</span>
+                </div>
+
+                <div class="field">
+                    <label for="bride_last">Bride — Last Name <span class="req">*</span></label>
+                    <input type="text" id="bride_last" name="bride_last" placeholder="Last name" required />
+                    <span class="field-error" id="err_bride_last">Please enter the bride's last name.</span>
+                </div>
+
+            </div>
+
+            <!-- CONTACT -->
+            <div class="form-section-title">Contact Details</div>
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="groom_email">Groom's Email <span class="req">*</span></label>
+                    <input type="email" id="groom_email" name="groom_email" placeholder="email@example.com" required />
+                    <span class="field-error" id="err_groom_email">Please enter a valid email address.</span>
+                </div>
+
+                <div class="field">
+                    <label for="bride_email">Bride's Email <span class="req">*</span></label>
+                    <input type="email" id="bride_email" name="bride_email" placeholder="email@example.com" required />
+                    <span class="field-error" id="err_bride_email">Please enter a valid email address.</span>
+                </div>
+
+                <div class="field">
+                    <label for="groom_phone">Groom's Phone <span class="req">*</span></label>
+                    <input type="tel" id="groom_phone" name="groom_phone" placeholder="(000) 000-0000" required />
+                    <span class="field-error" id="err_groom_phone">Please enter a valid phone number.</span>
+                </div>
+
+                <div class="field">
+                    <label for="bride_phone">Bride's Phone <span class="req">*</span></label>
+                    <input type="tel" id="bride_phone" name="bride_phone" placeholder="(000) 000-0000" required />
+                    <span class="field-error" id="err_bride_phone">Please enter a valid phone number.</span>
+                </div>
+
+            </div>
+
+            <!-- EVENT DETAILS -->
+            <div class="form-section-title">Event Details</div>
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="event_date">Date of Event</label>
+                    <input type="date" id="event_date" name="event_date" />
+                </div>
+
+                <div class="field">
+                    <label for="venue">Reception Venue</label>
+                    <input type="text" id="venue" name="venue" placeholder="Venue name or city" />
+                </div>
+
+                <div class="field full">
+                    <label for="package">Package Interested In</label>
+                    <div class="select-wrap">
+                        <select id="package" name="package">
+                            <option value="" disabled selected>Please Select</option>
+                            <optgroup label="Photography">
+                                <option>Photography Only — 6 Hours</option>
+                                <option>Photography Only — 8 Hours</option>
+                                <option>Photography Only — 10 Hours</option>
+                                <option>Photography Only — Full Day (12 Hours)</option>
+                            </optgroup>
+                            <optgroup label="Videography">
+                                <option>Videography Only — 6 Hours</option>
+                                <option>Videography Only — 8 Hours</option>
+                                <option>Videography Only — 10 Hours</option>
+                                <option>Videography Only — Full Day (12 Hours)</option>
+                            </optgroup>
+                            <optgroup label="Photography + Videography">
+                                <option>Photo + Video — 6 Hours</option>
+                                <option>Photo + Video — 8 Hours</option>
+                                <option>Photo + Video — 10 Hours</option>
+                                <option>Photo + Video — Full Day (12 Hours)</option>
+                            </optgroup>
+                            <optgroup label="Engagement Sessions">
+                                <option>Engagement Session Only</option>
+                                <option>Engagement Session + Photography Package</option>
+                                <option>Engagement Session + Photo + Video Package</option>
+                            </optgroup>
+                            <option>Not Sure — Let's Talk</option>
+                        </select>
+                    </div>
+                    <span class="field-hint">
+                        View full details at
+                        <a href="https://fivefeetabove.ca/packages" target="_blank">fivefeetabove.ca/packages</a>
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- ADDITIONAL INFO -->
+            <div class="form-section-title">A Little More About You</div>
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="referral">How Did You Hear About Us?</label>
+                    <input type="text" id="referral" name="referral" placeholder="Google, Instagram, a friend…" />
+                </div>
+
+                <div class="field">
+                    <label for="culture">Culture of Bride &amp; Groom <em style="font-style:italic;opacity:0.45;font-size:9px;letter-spacing:0.1em">(optional)</em></label>
+                    <input type="text" id="culture" name="culture" placeholder="e.g. South Asian, Lebanese, Greek…" />
+                </div>
+
+                <div class="field full">
+                    <label for="notes">Additional Notes</label>
+                    <textarea id="notes" name="notes" placeholder="Share anything else you'd like us to know — special moments, must-have shots, a vision you're chasing…"></textarea>
+                </div>
+
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="submit-wrap">
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span id="btnLabel">Send Your Inquiry</span>
+                </button>
+                <div id="formToast" class="toast"></div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="page-footer">
+        <div class="footer-line"></div>
+        <p>© 2026 Fivefeetabove Productions &nbsp;·&nbsp;
+           <a href="tel:6477088168">647-708-8168</a> &nbsp;·&nbsp;
+           28 Industrial Street, Toronto, ON
+        </p>
+    </footer>
+
+</main>
+
+<!-- ── SCRIPTS ─────────────────────────────────────────────────────────────── -->
+<script>
+(function () {
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ★  FORMSPREE SETUP
+    //    1. Go to https://formspree.io and sign up (free)
+    //    2. Create a new form → set email to info@fivefeetabove.ca
+    //    3. Copy your Form ID (looks like "xpzgkwqr") and paste it below
+    // ─────────────────────────────────────────────────────────────────────────
+    var FORMSPREE_ID = 'mkokoyqr'; // ← replace this
+
+    var form    = document.getElementById('inquiryForm');
+    var btn     = document.getElementById('submitBtn');
+    var btnLabel = document.getElementById('btnLabel');
+    var toast   = document.getElementById('formToast');
+
+    // ── Phone auto-formatter ───────────────────────────────────────────────
+    document.querySelectorAll('input[type="tel"]').forEach(function (el) {
+        el.addEventListener('input', function () {
+            var d = this.value.replace(/\D/g, '').slice(0, 10);
+            if      (d.length <= 3) this.value = d;
+            else if (d.length <= 6) this.value = '(' + d.slice(0,3) + ') ' + d.slice(3);
+            else                    this.value = '(' + d.slice(0,3) + ') ' + d.slice(3,6) + '-' + d.slice(6);
+        });
+    });
+
+    // ── Validation helpers ─────────────────────────────────────────────────
+    function setError(fieldId, errId, hasError) {
+        var el  = document.getElementById(fieldId);
+        var err = document.getElementById(errId);
+        el.classList.toggle('error', hasError);
+        if (err) err.classList.toggle('visible', hasError);
+    }
+
+    function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function isPhone(v) { return v.replace(/\D/g, '').length >= 10; }
+
+    var requiredFields = [
+        { id: 'groom_first', err: 'err_groom_first', test: function(v){ return v.trim() !== ''; } },
+        { id: 'groom_last',  err: 'err_groom_last',  test: function(v){ return v.trim() !== ''; } },
+        { id: 'bride_first', err: 'err_bride_first', test: function(v){ return v.trim() !== ''; } },
+        { id: 'bride_last',  err: 'err_bride_last',  test: function(v){ return v.trim() !== ''; } },
+        { id: 'groom_email', err: 'err_groom_email', test: isEmail },
+        { id: 'bride_email', err: 'err_bride_email', test: isEmail },
+        { id: 'groom_phone', err: 'err_groom_phone', test: isPhone },
+        { id: 'bride_phone', err: 'err_bride_phone', test: isPhone },
+    ];
+
+    function validate() {
+        var ok = true;
+        requiredFields.forEach(function (f) {
+            var fail = !f.test(document.getElementById(f.id).value);
+            if (fail) ok = false;
+            setError(f.id, f.err, fail);
+        });
+        return ok;
+    }
+
+    // ── Live clear errors on input ─────────────────────────────────────────
+    requiredFields.forEach(function (f) {
+        document.getElementById(f.id).addEventListener('input', function () {
+            if (this.classList.contains('error') && f.test(this.value)) {
+                setError(f.id, f.err, false);
+            }
+        });
+    });
+
+    // ── Submit ─────────────────────────────────────────────────────────────
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        // Reset toast
+        toast.className = 'toast';
+        toast.textContent = '';
+
+        if (!validate()) {
+            var firstErr = form.querySelector('.error');
+            if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        // Guard: remind dev to set the ID
+        if (FORMSPREE_ID === 'YOUR_FORM_ID') {
+            toast.className = 'toast failure';
+            toast.textContent = 'Form not yet configured — please set your Formspree ID.';
+            return;
+        }
+
+        btn.disabled = true;
+        btnLabel.textContent = 'Sending…';
+
+        var data = new FormData(form);
+        // Tell Formspree which email to use as reply-to
+        data.append('_replyto', document.getElementById('groom_email').value);
+        // Subject line in the Formspree inbox
+        data.append('_subject', 'New Wedding Inquiry — Fivefeetabove Productions');
+
+        fetch('https://formspree.io/f/' + FORMSPREE_ID, {
+            method:  'POST',
+            headers: { 'Accept': 'application/json' },
+            body:    data
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (json) {
+            btn.disabled = false;
+            btnLabel.textContent = 'Send Your Inquiry';
+            if (json.ok) {
+                toast.className = 'toast success';
+                toast.textContent = 'Thank you — we\'ll be in touch within 24 hours.';
+                form.reset();
+            } else {
+                var msg = (json.errors || []).map(function(e){ return e.message; }).join(', ');
+                toast.className = 'toast failure';
+                toast.textContent = msg || 'Something went wrong. Please email info@fivefeetabove.ca directly.';
+            }
+        })
+        .catch(function () {
+            btn.disabled = false;
+            btnLabel.textContent = 'Send Your Inquiry';
+            toast.className = 'toast failure';
+            toast.textContent = 'A network error occurred. Please email info@fivefeetabove.ca directly.';
+        });
+    });
+
+})();
+</script>
+
+</body>
+</html>
